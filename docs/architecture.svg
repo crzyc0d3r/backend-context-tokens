@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="687" height="578" viewBox="0 0 687 578" role="img" aria-labelledby="title description">
+  <title id="title">How backend design affects agent token usage · Architecture and data flow</title>
+  <desc id="description">Agent → Backend (read docs). Agent → Backend (read state). Agent → Backend (hits error). Backend → Full domain dump / partial reads / raw error (dump-everything). Backend → Progressive skill / one metadata call / structured error (structured). Full domain dump / partial reads / raw error → Retry loop: re-send whole transcript each attempt. Progressive skill / one metadata call / structured error → Cause known: loop ends on first attempt.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+  </defs>
+  <rect x="1" y="1" width="685" height="576" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M245.62,47.55 C220.88,55.66 195.8,69.02 181,91 171.57,105.01 171.57,114.99 181,129 192.79,146.51 211.1,158.55 230.56,166.82" class="edge-bg"/><path d="M245.62,47.55 C220.88,55.66 195.8,69.02 181,91 171.57,105.01 171.57,114.99 181,129 192.79,146.51 211.1,158.55 230.56,166.82" class="edge"/><polygon class="arrow" points="231.78,163.43 240.13,170.45 229.22,170.17"/></g>
+    <g class="gray"><path d="M318.31,68.46 C318.18,75.88 318.07,83.71 318,91 317.85,107.89 317.85,112.11 318,129 318.03,131.73 318.06,134.54 318.09,137.38" class="edge-bg"/><path d="M318.31,68.46 C318.18,75.88 318.07,83.71 318,91 317.85,107.89 317.85,112.11 318,129 318.03,131.73 318.06,134.54 318.09,137.38" class="edge"/><polygon class="arrow" points="321.7,137.25 318.25,147.6 314.49,137.36"/></g>
+    <g class="gray"><path d="M392.28,59.1 C406.1,67.05 418.77,77.46 427,91 435.77,105.43 435.77,114.57 427,129 421.65,137.81 414.41,145.3 406.2,151.64" class="edge-bg"/><path d="M392.28,59.1 C406.1,67.05 418.77,77.46 427,91 435.77,105.43 435.77,114.57 427,129 421.65,137.81 414.41,145.3 406.2,151.64" class="edge"/><polygon class="arrow" points="408.28,154.58 397.74,157.39 404.23,148.62"/></g>
+    <g class="gray"><path d="M278.12,220.23 C269.63,227.53 260.88,235.36 253,243 233.05,262.33 212.24,284.93 194.87,304.56" class="edge-bg"/><path d="M278.12,220.23 C269.63,227.53 260.88,235.36 253,243 233.05,262.33 212.24,284.93 194.87,304.56" class="edge"/><polygon class="arrow" points="197.71,306.8 188.21,312.16 192.29,302.04"/></g>
+    <g class="gray"><path d="M390.78,220.47 C401.24,227.09 411.37,234.62 420,243 434.23,256.81 446.47,274.4 456.37,291.41" class="edge-bg"/><path d="M390.78,220.47 C401.24,227.09 411.37,234.62 420,243 434.23,256.81 446.47,274.4 456.37,291.41" class="edge"/><polygon class="arrow" points="459.4,289.44 461.24,300.19 453.09,292.94"/></g>
+    <g class="gray"><path d="M154,391.76 C154,405.31 154,420.87 154,435.44" class="edge-bg"/><path d="M154,391.76 C154,405.31 154,420.87 154,435.44" class="edge"/><polygon class="arrow" points="157.61,435.32 154,445.62 150.4,435.32"/></g>
+    <g class="gray"><path d="M485,403.46 C485,414 485,425.17 485,435.8" class="edge-bg"/><path d="M485,403.46 C485,414 485,425.17 485,435.8" class="edge"/><polygon class="arrow" points="488.61,435.6 485,445.9 481.4,435.6"/></g>
+    <g class="ink"><rect class="node" x="246" y="0" width="146" height="68" rx="14"/><circle class="well" cx="277" cy="34" r="20"/><use xlink:href="#i-doc" transform="translate(263.8,20.8) scale(.55)"/><text x="340" y="40" class="main">Agent</text></g>
+    <g class="amber"><rect class="node" x="244" y="152" width="150" height="68" rx="14"/><circle class="well" cx="275" cy="186" r="20"/><use xlink:href="#i-split" transform="translate(261.8,172.8) scale(.55)"/><text x="340" y="192" class="main">Backend</text></g>
+    <g class="green"><rect class="node" x="0" y="315.5" width="308" height="76" rx="14"/><circle class="well" cx="31" cy="353.5" r="20"/><use xlink:href="#i-bars" transform="translate(17.8,340.3) scale(.55)"/><text x="175" y="348" class="main">Full domain dump / partial</text><text x="175" y="371" class="main">reads / raw error</text></g>
+    <g class="green"><rect class="node" x="335" y="304" width="300" height="99" rx="14"/><circle class="well" cx="366" cy="353.5" r="20"/><use xlink:href="#i-grid" transform="translate(352.8,340.3) scale(.55)"/><text x="506" y="336.5" class="main">Progressive skill / one</text><text x="506" y="359.5" class="main">metadata call / structured</text><text x="506" y="382.5" class="main">error</text></g>
+    <g class="violet"><rect class="node" x="4" y="450" width="300" height="76" rx="14"/><circle class="well" cx="35" cy="488" r="20"/><use xlink:href="#i-loop" transform="translate(21.8,474.8) scale(.55)"/><text x="175" y="482.5" class="main">Retry loop: re-send whole</text><text x="175" y="505.5" class="main">transcript each attempt</text></g>
+    <g class="green"><rect class="node" x="341.5" y="450" width="287" height="76" rx="14"/><circle class="well" cx="372.5" cy="488" r="20"/><use xlink:href="#i-check" transform="translate(359.3,474.8) scale(.55)"/><text x="506" y="482.5" class="main">Cause known: loop ends</text><text x="506" y="505.5" class="main">on first attempt</text></g>
+    <g class="gray"><rect class="pill" x="185" y="95" width="97" height="30" rx="10"/><text x="233.5" y="115.6" class="badge">read docs</text></g>
+    <g class="gray"><rect class="pill" x="322" y="95" width="99" height="30" rx="10"/><text x="371.5" y="115.6" class="badge">read state</text></g>
+    <g class="gray"><rect class="pill" x="437.58" y="95" width="93" height="30" rx="10"/><text x="484.08" y="115.6" class="badge">hits error</text></g>
+    <g class="gray"><rect class="pill" x="257" y="247" width="157" height="30" rx="10"/><text x="335.5" y="267.6" class="badge">dump-everything</text></g>
+    <g class="gray"><rect class="pill" x="452.24" y="247" width="102" height="30" rx="10"/><text x="503.24" y="267.6" class="badge">structured</text></g>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-# backend-context-tokens
+# How backend design affects agent token usage
 
 An offline, measurable simulation of **backend context engineering**: why the way
 a backend exposes information to an AI agent can change token usage by several
@@ -60,16 +60,7 @@ history re-sends explicitly so you can watch this compound.
 
 ## Agent / backend interaction
 
-```mermaid
-flowchart TD
-    A[Agent] -->|read docs| D{Backend}
-    A -->|read state| D
-    A -->|hits error| D
-    D -->|dump-everything| R1[Full domain dump / partial reads / raw error]
-    D -->|structured| R2[Progressive skill / one metadata call / structured error]
-    R1 --> L[Retry loop: re-send whole transcript each attempt]
-    R2 --> F[Cause known: loop ends on first attempt]
-```
+![How backend design affects agent token usage · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
